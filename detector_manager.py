@@ -128,7 +128,7 @@ class DetectorManager:
         return {
             "PreToolUse": [
                 {
-                    "matcher": "*",
+                    "matcher": "ask_question",
                     "hooks": [
                         {
                             "type": "command",

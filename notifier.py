@@ -26,34 +26,14 @@ def handle_stop(payload):
     return {"decision": ""}
 
 def handle_pre_tool(payload):
-    tool_call = payload.get("toolCall", {})
+    tool_call = payload.get("toolCall") or {}
     name = tool_call.get("name", "")
-    args = tool_call.get("args", {})
-    workspace_paths = payload.get("workspacePaths", [])
+    args = tool_call.get("args") or {}
 
     if name == "ask_question":
         questions = args.get("questions", [])
         q_text = questions[0].get("question", "") if questions and isinstance(questions[0], dict) else ""
         trigger_alert("question", custom_message=f"Question: {q_text}" if q_text else None)
-        return {"decision": "allow"}
-
-    path_arg = args.get("Path")
-    if path_arg and workspace_paths:
-        try:
-            target = Path(path_arg).resolve()
-            is_outside = True
-            for wp in workspace_paths:
-                try:
-                    target.relative_to(Path(wp).resolve())
-                    is_outside = False
-                    break
-                except ValueError:
-                    pass
-            if is_outside:
-                trigger_alert("permission_needed", custom_message=f"Outside workspace: {path_arg}")
-                return {"decision": "ask", "reason": f"Access outside workspace: {path_arg}"}
-        except Exception:
-            pass
 
     return {"decision": "allow"}
 
